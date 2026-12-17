@@ -1,0 +1,13 @@
+venv/
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+.vscode/
+
+*.zip
+
+AI_Interviewer_App/static/audio/*
+AI_Interviewer_App/static/reports/*
+Ai-Video-Interviewer-main/
