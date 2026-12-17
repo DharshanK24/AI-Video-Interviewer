@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Mock Interview System - IJERT Research Demo</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="app-wrapper">
+        <!-- Application Header -->
+        <header class="academic-header">
+            <h1 class="paper-title"><i class="fa-solid fa-robot"></i> AI Mock Interview: Voice-Driven Simulation</h1>
+            <p class="paper-authors">
+                <span>Intelligent Voice-Driven Candidate Evaluation & Assessment System</span>
+            </p>
+        </header>
+
+
+
+
+
+
+        <main class="main-container">
+            <!-- Setup & Configuration Panel (Module 1) -->
+            <section id="setupPanel" class="card setup-card">
+                <div class="card-header">
+                    <h2><i class="fa-solid fa-sliders"></i> Interview Setup & Candidate Profile</h2>
+                    <p>Upload your resume and select a technical domain to initiate adaptive questioning.</p>
+                </div>
+                <div class="setup-grid">
+                    <div class="form-group">
+                        <label for="candidateName"><i class="fa-solid fa-user"></i> Candidate Full Name</label>
+                        <input type="text" id="candidateName" placeholder="e.g. Alex Johnson" value="Candidate Learner">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="domainSelect"><i class="fa-solid fa-code-branch"></i> Select Technical Domain</label>
+                        <select id="domainSelect">
+                            <option value="Software Development">Software Development</option>
+                            <option value="Data Science">Data Science</option>
+                            <option value="Machine Learning">Machine Learning</option>
+                            <option value="Cloud Computing">Cloud Computing</option>
+                            <option value="Cybersecurity">Cybersecurity</option>
+                            <option value="Web Development">Web Development</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="resumeFile"><i class="fa-solid fa-file-pdf"></i> Upload Resume (PDF / TXT)</label>
+                        <div class="file-upload-wrapper">
+                            <input type="file" id="resumeFile" accept=".pdf,.txt">
+                            <div class="file-upload-box">
+                                <i class="fa-solid fa-cloud-arrow-up"></i>
+                                <span id="fileNameDisplay">Choose PDF Resume or drag & drop file here</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="apiKeyInput"><i class="fa-solid fa-key"></i> Google Gemini API Key <small>(Optional - Built-in Intelligent Fallback Active)</small></label>
+                        <div class="input-with-icon">
+                            <input type="password" id="apiKeyInput" placeholder="Enter Gemini API Key or leave blank for default simulation">
+                            <button type="button" id="toggleApiKeyBtn" class="icon-btn"><i class="fa-solid fa-eye"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="setup-footer">
+                    <button id="startButton" class="btn btn-primary btn-lg">
+                        <i class="fa-solid fa-play"></i> Start AI Interview Session
+                    </button>
+                </div>
+            </section>
+
+            <!-- Live Interview Workspace (Module 2 & 3) -->
+            <section id="interviewWorkspace" class="interview-workspace" style="display: none;">
+                <div class="workspace-grid">
+                    <!-- Left: Video Feeds & Visualizer -->
+                    <div class="video-section">
+                        <div class="video-card candidate-card">
+                            <div class="video-header">
+                                <span><i class="fa-solid fa-user-tie"></i> Candidate Feed</span>
+                                <span class="badge live-badge"><i class="fa-solid fa-circle"></i> LIVE</span>
+                            </div>
+                            <video id="userVideo" autoplay muted playsinline></video>
+                        </div>
+
+                        <div class="video-card ai-card">
+                            <div class="video-header">
+                                <span><i class="fa-solid fa-robot"></i> AI Interviewer Avatar</span>
+                                <span id="aiStatusBadge" class="badge idle-badge">STANDBY</span>
+                            </div>
+                            <div class="avatar-container">
+                                <div class="avatar-pulse-ring" id="avatarPulse"></div>
+                                <img id="aiVisual" src="{{ url_for('static', filename='assets/ai_visual.png') }}" alt="AI Visual" onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'400\' height=\'300\' viewBox=\'0 0 400 300\'><rect width=\'100%\' height=\'100%\' fill=\'%23111827\'/><circle cx=\'200\' cy=\'110\' r=\'50\' fill=\'%236366f1\'/><path d=\'M120,240 C120,180 280,180 280,240\' fill=\'%236366f1\'/><text x=\'200\' y=\'270\' font-family=\'Arial\' font-size=\'18\' fill=\'%23ffffff\' text-anchor=\'middle\'>AI INTERVIEWER</text></svg>';">
+                            </div>
+                            <!-- Audio Wave Animation Canvas -->
+                            <div class="audio-wave-container">
+                                <canvas id="audioWaveCanvas" width="300" height="40"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Chat Transcript & Voice Controls -->
+                    <div class="interaction-section card">
+                        <div class="card-header flex-between">
+                            <div>
+                                <h2><i class="fa-solid fa-comments"></i> Interview Transcript</h2>
+                                <p id="activeDomainTag">Domain: Software Development</p>
+                            </div>
+                            <span id="qCountBadge" class="counter-badge">Question 1</span>
+                        </div>
+
+                        <div id="chatLog" class="chat-log"></div>
+                        <audio id="interviewerAudio" style="display:none;"></audio>
+
+                        <div class="controls-bar">
+                            <div class="status-indicator">
+                                <span id="statusDot" class="status-dot green"></span>
+                                <span id="statusText">Ready when you are. Click "Record Spoken Answer".</span>
+                            </div>
+
+                            <div class="action-buttons">
+                                <button id="recordButton" class="btn btn-record">
+                                    <i class="fa-solid fa-microphone"></i> Record Spoken Answer
+                                </button>
+                                <button id="evaluateButton" class="btn btn-success">
+                                    <i class="fa-solid fa-chart-pie"></i> End & Evaluate Performance
+                                </button>
+                                <button id="resetButton" class="btn btn-secondary">
+                                    <i class="fa-solid fa-rotate-left"></i> Reset
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Evaluation & PDF Download Modal (Module 4 & 5) -->
+        <div id="evalModal" class="modal-overlay" style="display: none;">
+            <div class="modal-card">
+                <div class="modal-header">
+                    <h2><i class="fa-solid fa-award"></i> Candidate Performance Evaluation</h2>
+                    <button id="closeModalBtn" class="close-btn">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <!-- Overall Score & Ratings Grid -->
+                    <div class="scores-grid">
+                        <div class="score-card overall">
+                            <div class="score-circle">
+                                <span id="evalOverallScore">85</span>
+                                <small>/ 100</small>
+                            </div>
+                            <h4>Overall Score</h4>
+                        </div>
+                        <div class="ratings-breakdown">
+                            <div class="rating-bar-group">
+                                <div class="bar-label"><span>Technical Depth</span><strong id="valTech">85%</strong></div>
+                                <div class="bar-bg"><div id="barTech" class="bar-fill" style="width: 85%;"></div></div>
+                            </div>
+                            <div class="rating-bar-group">
+                                <div class="bar-label"><span>Communication Skills</span><strong id="valComm">88%</strong></div>
+                                <div class="bar-bg"><div id="barComm" class="bar-fill purple" style="width: 88%;"></div></div>
+                            </div>
+                            <div class="rating-bar-group">
+                                <div class="bar-label"><span>Problem Solving</span><strong id="valProb">82%</strong></div>
+                                <div class="bar-bg"><div id="barProb" class="bar-fill teal" style="width: 82%;"></div></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Narrative Analysis -->
+                    <div class="narrative-grid">
+                        <div class="narrative-box strengths">
+                            <h3><i class="fa-solid fa-circle-check"></i> Key Strengths</h3>
+                            <ul id="strengthsList"></ul>
+                        </div>
+                        <div class="narrative-box improvements">
+                            <h3><i class="fa-solid fa-triangle-exclamation"></i> Actionable Areas for Improvement</h3>
+                            <ul id="improvementsList"></ul>
+                        </div>
+                    </div>
+
+                    <div class="roadmap-box">
+                        <h3><i class="fa-solid fa-compass"></i> Domain Suitability & Recommended Upskilling</h3>
+                        <p id="domainSuitabilityText"></p>
+                        <ul id="upskillingList"></ul>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <a id="downloadPdfBtn" href="#" target="_blank" class="btn btn-primary btn-lg">
+                        <i class="fa-solid fa-file-pdf"></i> Download PDF Report (ReportLab)
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
+

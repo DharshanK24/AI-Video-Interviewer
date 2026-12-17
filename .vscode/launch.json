@@ -1,0 +1,14 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Run AI Mock Interview App",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}\\AI_Interviewer_App\\app.py",
+            "cwd": "${workspaceFolder}\\AI_Interviewer_App",
+            "python": "${workspaceFolder}\\venv\\Scripts\\python.exe",
+            "console": "integratedTerminal"
+        }
+    ]
+}
